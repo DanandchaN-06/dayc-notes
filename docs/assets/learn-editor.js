@@ -698,6 +698,28 @@
       else delete block.foldParent;
     }
 
+    function containingFold(block) {
+      const index = indexOf(block);
+      for (let i = index - 1; i >= 0; i--) {
+        const candidate = state.blocks[i];
+        if (isFold(candidate) && groupEnd(candidate) > index) return candidate;
+      }
+      return null;
+    }
+
+    function ownFoldChildren(fold) {
+      if (fold.foldId) return fold.foldId;
+      const end = groupEnd(fold);
+      const foldId = fold.foldId = nid();
+      // Preserve the current section when an edit needs membership independent of heading levels or indentation.
+      for (let i = indexOf(fold) + 1; i < end;) {
+        const child = state.blocks[i];
+        setFoldParent(child, foldId);
+        i = child.foldId ? explicitFoldEnd(child) : i + 1;
+      }
+      return foldId;
+    }
+
     function releaseFold(block) {
       if (!block.foldId) return;
       const end = explicitFoldEnd(block);
@@ -1323,6 +1345,29 @@
       markChanged();
     }
 
+    function leaveFold(block, owner = containingFold(block)) {
+      if (!owner) return false;
+      const indent = !owner.foldId && owner.t === "toggleItem"
+        ? Math.max(0, (Number(block.ind) || 0) - (Number(owner.ind) || 0)) : 0;
+      const outer = containingFold(owner);
+      if (outer) ownFoldChildren(outer);
+      const ownerId = ownFoldChildren(owner);
+      if (isFold(block)) ownFoldChildren(block);
+      const destination = groupEnd(owner);
+      const start = indexOf(block);
+      const moved = state.blocks.splice(start, groupEnd(block) - start);
+      for (const item of moved) {
+        if (item.foldParent !== ownerId) continue;
+        setFoldParent(item, owner.foldParent);
+        if (indent) item.ind = Math.max(0, (Number(item.ind) || 0) - indent);
+      }
+      state.blocks.splice(destination - moved.length, 0, ...moved);
+      renderAll();
+      focusBlock(block, "start");
+      markChanged("移出折叠区");
+      return true;
+    }
+
     function splitBlock(b, body) {
       if (b.foldId) {
         const parts = splitAtCaret(body);
@@ -1342,16 +1387,7 @@
       }
       const md = b.t === "code" ? codeText(body) : htmlToInline(body);
       const owner = b.t === "p" && !md.trim() && !b.comments?.length && foldOwner(b);
-      if (owner) {
-        const end = groupEnd(owner);
-        state.blocks.splice(indexOf(b), 1);
-        setFoldParent(b, owner.foldParent);
-        state.blocks.splice(end - 1, 0, b);
-        renderAll();
-        focusBlock(b, "start");
-        markChanged();
-        return;
-      }
+      if (owner && leaveFold(b, owner)) return;
       // 空的列表项/引用按回车，是想退出这个格式，而不是再起一个空条目
       if ((LIST_TYPES.has(b.t) || b.t === "quote") && !md.trim()) {
         b.t = "p";
@@ -1851,12 +1887,28 @@
       selectBlock(null);
       closeMenu();
       let target = b;
+      const adding = mode === "add";
       const insertDivider = mode === "actions" && type === "divider" && b.t !== "divider";
-      if (insertDivider || (mode === "add" && (b.t !== "p" || b.x.trim() || b.comments?.length))) {
-        target = { t: "p", x: "", ind: Number(b.ind) || 0 };
-        setFoldParent(target, b.foldParent);
-        insertBlock(insertDivider || isFold(b) || LIST_TYPES.has(b.t) ? groupEnd(b) : indexOf(b) + 1, target);
-        revealBlock(target);
+      const firstChild = indexOf(b) + 1;
+      const emptyParagraph = (block) => block?.t === "p" && !block.x.trim() && !block.comments?.length;
+      if (adding && isFold(b) && (b.open !== false || state.revealed.has(b.id))) {
+        const foldId = ownFoldChildren(b);
+        const child = state.blocks[firstChild];
+        if (child?.foldParent === foldId && emptyParagraph(child)) {
+          target = child;
+        } else {
+          target = { t: "p", x: "", foldParent: foldId };
+          insertBlock(firstChild, target);
+        }
+      } else {
+        const owner = adding && containingFold(b);
+        if (owner) ownFoldChildren(owner);
+        if (insertDivider || (adding && !emptyParagraph(b))) {
+          target = { t: "p", x: "", ind: Number(b.ind) || 0 };
+          setFoldParent(target, b.foldParent);
+          insertBlock(insertDivider || isFold(b) || LIST_TYPES.has(b.t) ? groupEnd(b) : firstChild, target);
+          revealBlock(target);
+        }
       }
       if (mode === "slash") {
         target.x = "";
@@ -2557,11 +2609,18 @@
       const blkEl = body.closest(".ne-blk");
       const b = byId(blkEl.dataset.id);
       if (!b) return;
-      if (e.key === "Delete" && !e.altKey && !e.ctrlKey && !e.metaKey &&
+      const deleting = e.key === "Delete" || e.key === "Backspace";
+      if (deleting && !e.altKey && !e.ctrlKey && !e.metaKey &&
           window.getSelection()?.isCollapsed && !String(b.x || "").trim()) {
-        e.preventDefault();
-        if (state.blocks.length > 1) deleteBlock(b);
-        return;
+        if (!e.shiftKey && leaveFold(b)) {
+          e.preventDefault();
+          return;
+        }
+        if (e.key === "Delete") {
+          e.preventDefault();
+          if (state.blocks.length > 1) deleteBlock(b);
+          return;
+        }
       }
       const isMathPreview = body.classList.contains("ne-math-preview");
       if (isMathPreview && e.key !== "ArrowUp" && e.key !== "ArrowDown") return;

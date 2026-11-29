@@ -167,6 +167,77 @@ test("mount, edit, store, recover and embed across origins", { timeout: 45_000 }
       return [inserted, rows().map(row => row.hidden)];
     })()`), [[false, false, true, false, false], [false, true, false]]);
 
+    // Exercise the add menu and the same native keystroke used while editing.
+    for (const [fold, type, key] of [
+      [{ t: "toggle", x: "Section", lvl: 2, foldId: "section" }, "h1", "Delete"],
+      [{ t: "toggleItem", x: "List", foldId: "section" }, "p", "Backspace"],
+      [{ t: "toggle", x: "Converted section", lvl: 2 }, "h1", "Delete"],
+    ]) {
+      const tail = fold.foldId
+        ? [{ t: "p", x: "Keep inside", foldParent: fold.foldId }, { t: "h2", x: "Outside" }]
+        : [{ t: "p", x: "Keep inside" }, { t: "h2", x: "Outside" }];
+      const before = await evaluate(`(async () => {
+        await testEditor.setValue({ blocks: ${JSON.stringify([fold, ...tail])} });
+        const doc = testEditor.frame.contentDocument;
+        doc.querySelector("[data-add-block]").click();
+        doc.querySelector('[data-pick="${type}"]').click();
+        const row = doc.activeElement.closest(".ne-blk");
+        return [row.dataset.id, row.dataset.t, row.hasAttribute("data-fold-child")];
+      })()`);
+      assert.deepEqual(before.slice(1), [type, true]);
+      const keyCode = key === "Delete" ? 46 : 8;
+      await command("Input.dispatchKeyEvent", { type: "rawKeyDown", key, code: key, windowsVirtualKeyCode: keyCode });
+      await command("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: keyCode });
+      assert.deepEqual(await evaluate(`(() => {
+        const doc = testEditor.frame.contentDocument;
+        const row = doc.activeElement.closest(".ne-blk");
+        doc.querySelector("[data-collapse]").click();
+        return [row?.dataset.id, row?.dataset.t, row?.hasAttribute("data-fold-child"),
+          [...doc.querySelectorAll(".ne-blk")].map(item => item.hidden)];
+      })()`), [before[0], type, false, [false, true, false, false]]);
+    }
+
+    assert.deepEqual(await evaluate(`(async () => {
+      const doc = testEditor.frame.contentDocument;
+      await testEditor.setValue({ blocks: [
+        { t: "toggleItem", x: "Converted list" },
+        { t: "bullet", x: "", ind: 1 },
+        { t: "bullet", x: "Keep inside", ind: 1 },
+        { t: "bullet", x: "Outside" },
+      ] });
+      const row = doc.querySelectorAll(".ne-blk")[1];
+      const body = row.querySelector(".ne-body");
+      body.focus();
+      body.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true }));
+      const { blocks } = await testEditor.getValue();
+      return blocks.map(block => [block.t, block.x, block.ind || 0, Boolean(block.foldParent)]);
+    })()`), [
+      ["toggleItem", "Converted list", 0, false], ["bullet", "Keep inside", 1, true],
+      ["bullet", "", 0, false], ["bullet", "Outside", 0, false],
+    ]);
+
+    assert.deepEqual(await evaluate(`(async () => {
+      const doc = testEditor.frame.contentDocument;
+      await testEditor.setValue({ blocks: [
+        { t: "toggle", x: "Outer", lvl: 1, foldId: "outer" },
+        { t: "toggleItem", x: "Inner", foldId: "inner", foldParent: "outer" },
+        { t: "h1", x: "", foldParent: "inner" },
+        { t: "p", x: "Keep inside", foldParent: "inner" },
+        { t: "p", x: "Outer sibling", foldParent: "outer" },
+        { t: "p", x: "Outside" },
+      ] });
+      const body = doc.querySelectorAll(".ne-blk")[2].querySelector(".ne-body");
+      const erase = () => doc.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true }));
+      const placement = async () => (await testEditor.getValue()).blocks.find(block => block.t === "h1")?.foldParent || null;
+      body.focus();
+      erase();
+      const first = await placement();
+      erase();
+      const second = await placement();
+      doc.querySelector("#note-undo").click();
+      return [first, second, await placement()];
+    })()`), ["outer", null, "outer"]);
+
     await evaluate(`testEditor.setValue({ blocks: [
       { t: "p", x: "Alpha" }, { t: "toggle", x: "Bravo", lvl: 2, open: false, foldId: "bravo" },
       { t: "p", x: "Hidden child", foldParent: "bravo" }, { t: "p", x: "Charlie" }, { t: "p", x: "Delta" },

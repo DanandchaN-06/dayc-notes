@@ -6,7 +6,7 @@
 
 ## 接入网页
 
-从 [v0.1.0](https://github.com/DanandchaN-06/dayc-notes/releases/tag/v0.1.0) 下载 ZIP，把其中的 `docs/` 发布到站点的 `/dayc-notes/` 目录。保留目录结构。下面的代码可直接放进任意网页。
+从 [最新发布版](https://github.com/DanandchaN-06/dayc-notes/releases/latest) 下载 ZIP，把其中的 `docs/` 发布到站点的 `/dayc-notes/` 目录。保留目录结构。下面的代码可直接放进任意网页。
 
 ```html
 <div id="note-editor"></div>
@@ -47,7 +47,7 @@
 
 编辑器由宿主决定何时保存。推荐保存 `blocks` 以保留评论、表格样式和折叠状态。跨设备迁移时，宿主需要同时保存附件 Blob，在目标设备上写入后替换块中的 `fileRel`。
 
-新建折叠标题或折叠列表后，在下方缩进的空白块写内容。选中多块文字后，可以拖动选区内的摇杆来移动整块，折叠内容随父块移动。
+新建折叠标题或折叠列表后，在下方缩进的空白块写内容。展开时点击折叠块旁的加号会在其中新增块。空子块按 Delete 或 Backspace 会退出一层折叠并保留原格式。选中多块文字后，可以拖动选区内的摇杆来移动整块，折叠内容随父块移动。
 
 管理器默认使用 IndexedDB，按组件部署目录、宿主来源和 `workspace` 隔离。它可以通过挂载函数嵌入，也可直接打开 `manager.html?workspace=team-notes`。浏览器可能限制或分区跨站存储。默认管理器的数据保留在该浏览器，站点自行处理账号同步。宿主切换账号时可传入不同的 `workspace` 来切换浏览器里的笔记集合。
 
