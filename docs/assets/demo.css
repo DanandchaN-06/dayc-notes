@@ -1,0 +1,11 @@
+.demo-page { max-width: 1200px; padding-inline: clamp(14px, 4vw, 44px); }
+.demo-header, .demo-section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.demo-header { padding-block: 18px; border-bottom: 1px solid var(--line); }
+.demo-brand { font-family: var(--serif); font-size: 22px; font-weight: 600; text-decoration: none; }
+.demo-intro { padding-block: clamp(20px, 4vw, 48px); max-width: 38rem; }
+.demo-intro h1 { font-size: clamp(26px, 5vw, 46px); }
+.demo-intro p { color: var(--muted); margin-block-start: 10px; }
+.demo-page section { border: 1px solid var(--line); border-radius: 14px; background: var(--card); margin-bottom: 20px; }
+.demo-section-header { padding: 12px 14px; border-bottom: 1px solid var(--line-2); }
+.demo-section-header h2 { font-size: 18px; }
+.demo-page pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px; }

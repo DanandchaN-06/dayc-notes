@@ -1,0 +1,127 @@
+.learn-body {
+  --learn-accent: #1E5668;
+  --learn-wash: #E8F2F5;
+  --learn-border: #C4DBE3;
+  max-width: 1400px;
+  /* 底部留出 76px：右下角有全局悬浮的主题切换按钮（fixed, bottom 16px + 高 36px），
+     留少了会压住最后一屏的文字与提示。 */
+  padding: 0 18px 76px;
+}
+
+html[data-theme="dark"] .learn-body,
+html[data-theme="midnight"] .learn-body {
+  --learn-accent: #6CC3DF;
+  --learn-wash: rgba(74, 152, 182, 0.15);
+  --learn-border: rgba(108, 195, 223, 0.32);
+}
+
+/* 顶栏 */
+.learn-bar {
+  max-width: 1364px;
+  margin: 0 auto;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--line-2);
+  background: var(--bg);
+  z-index: 30;
+}
+.bar-left, .bar-center, .bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.bar-center {
+  flex: 1 1 auto;
+  justify-content: center;
+  overflow: hidden;
+}
+.learn-bar .bar-left > .back,
+.learn-bar .bar-right > .btn { flex: 0 0 auto; white-space: nowrap; }
+.learn-bar .bar-right { flex: 0 0 auto; }
+.bar-center .bar-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: .06em;
+  max-width: 420px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.field > span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.field input[type="text"],
+.field input[type="url"],
+.field input[type="password"],
+.field input[type="search"],
+.field textarea,
+.field select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--learn-accent);
+  background: var(--card);
+}
+.link-btn {
+  border: 0;
+  background: none;
+  color: var(--learn-accent);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.link-btn:hover {
+  text-decoration: underline;
+}
+.learn-modal {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0;
+  width: min(92vw, 540px);
+  background: var(--card);
+  color: var(--ink);
+}
+.learn-modal::backdrop {
+  background: rgba(15, 15, 14, 0.45);
+}
+.learn-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 100;
+  padding: 9px 16px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  max-width: 90vw;
+}
+
+
+.embedded .standalone-only { display: none; }
+.learn-modal > h2, .modal-head, .modal-body { padding: 12px 18px; }
+.modal-body { display: grid; gap: 10px; }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; padding: 10px 18px; }
+form.modal-body .modal-actions { padding: 0; }
+.field-input { display: block; width: calc(100% - 36px); margin-inline: 18px; font: inherit; }

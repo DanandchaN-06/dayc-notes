@@ -1,0 +1,9 @@
+.editor-page { max-width: 980px; padding: clamp(12px, 3vw, 28px); }
+.editor-page main { display: grid; gap: 12px; }
+.editor-label, .editor-help { color: var(--muted); font-size: 13px; }
+.editor-page #note-title {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--ink); font: 600 clamp(18px, 4vw, 25px) var(--serif);
+}
+.editor-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.editor-page .ne-blocks { background: var(--card); min-height: 145px; }

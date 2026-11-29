@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DAYC Notes · 网页笔记组件</title>
+  <link rel="stylesheet" href="./assets/ui.css">
+  <link rel="stylesheet" href="./assets/demo.css">
+</head>
+<body class="demo-page">
+  <header class="demo-header">
+    <a href="./" class="demo-brand">DAYC Notes</a>
+    <a href="https://github.com/DanandchaN-06/dayc-notes" class="btn">GitHub</a>
+  </header>
+  <main>
+    <div class="demo-intro">
+      <h1>网页笔记组件</h1>
+      <p>在网站里嵌入支持公式、表格和附件的块编辑器，或直接使用带目录、搜索和版本恢复的笔记管理器。</p>
+    </div>
+    <section aria-labelledby="demo-editor">
+      <div class="demo-section-header">
+        <h2 id="demo-editor">块编辑器</h2>
+        <button type="button" id="read-markdown" class="btn">读取 Markdown</button>
+      </div>
+      <div id="editor"></div>
+      <pre id="markdown" hidden></pre>
+    </section>
+    <section aria-labelledby="demo-manager">
+      <div class="demo-section-header">
+        <h2 id="demo-manager">笔记管理器</h2>
+        <a class="btn" href="./manager.html">全屏打开</a>
+      </div>
+      <div id="manager"></div>
+    </section>
+    <p id="demo-error" role="alert" hidden></p>
+  </main>
+  <script type="module" src="./assets/demo.js"></script>
+</body>
+</html>

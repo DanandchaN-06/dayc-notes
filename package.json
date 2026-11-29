@@ -1,0 +1,13 @@
+{
+  "name": "dayc-notes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/browser.test.mjs",
+    "dev": "python -m http.server 8000 --bind 127.0.0.1 --directory docs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
