@@ -115,6 +115,27 @@ test("mount, edit, store, recover and embed across origins", { timeout: 45_000 }
     })()`), ["Blocks", 2, true, 3]);
 
     assert.deepEqual(await evaluate(`(async () => {
+      const frame = document.createElement("iframe");
+      const ready = new Promise(resolve => frame.addEventListener("load", resolve, { once: true }));
+      frame.srcdoc = '<div id="host"></div><script src="/assets/learn-core.js"></script>' +
+        '<script>Object.assign(LearnCore, { noteMediaBase: "/host-files/", noteDraftNamespace: "host" });</script>' +
+        '<script src="/assets/learn-editor.js"></script><script src="/assets/learn-note-safety.js"></script>';
+      document.body.append(frame);
+      await ready;
+      const w = frame.contentWindow;
+      const host = frame.contentDocument.getElementById("host");
+      const embedded = w.NoteEditor.create(host);
+      embedded.setBlocks([{ t: "image", x: "Caption", fileRel: "media/example.png" }]);
+      const journal = w.NoteSafety.journal("fixture-account", "fixture");
+      journal.write({ title: "Draft" });
+      const result = [host.querySelector("img").getAttribute("src"), embedded.getMarkdown(),
+        journal.list().some(draft => draft.key.startsWith("host.notes.draft."))];
+      journal.clear();
+      frame.remove();
+      return result;
+    })()`), ["/host-files/media/example.png", "![Caption](/host-files/media/example.png)", true]);
+
+    assert.deepEqual(await evaluate(`(async () => {
       const doc = testEditor.frame.contentDocument;
       const rows = () => [...doc.querySelectorAll(".ne-blk")];
       await testEditor.setValue({ blocks: [{ t: "p", x: "Before" }, { t: "p", x: "Stay visible" }] });

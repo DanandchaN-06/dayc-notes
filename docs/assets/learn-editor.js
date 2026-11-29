@@ -1,4 +1,4 @@
-/* 精通笔记 · 块编辑器（一个只服务于学习笔记的小 Notion）
+/* 网页笔记块编辑器
  *
  * 为什么不再用「一个大 textarea + 预览 tab」：
  *   · 写公式要先在心里编译一遍，写完还得切 tab 才知道对不对——学习笔记里公式密度很高，这个来回最伤；
@@ -24,7 +24,8 @@
 (function () {
   "use strict";
 
-  const { esc, renderTex, normalizeTexExpr, polishMathText, toast, uploadForm } = window.LearnCore;
+  const { esc, renderTex, normalizeTexExpr, polishMathText, toast, uploadForm,
+    noteMediaBase = "attachments/" } = window.LearnCore;
 
   const LIST_TYPES = new Set(["bullet", "num", "todo", "toggleItem"]);
   const HEADING_TYPES = new Set(["h1", "h2", "h3"]);
@@ -60,8 +61,7 @@
   const localMedia = Boolean(window.NotesStorage);
 
   function mediaUrl(path) {
-    const prefix = localMedia ? "attachments/" : "/learn/api/files/";
-    return typeof path === "string" && MEDIA_PATH.test(path) ? prefix + path : "";
+    return typeof path === "string" && MEDIA_PATH.test(path) ? noteMediaBase + path : "";
   }
 
   function imageWidth(value) {
@@ -484,7 +484,7 @@
     const label = image ? "图片" : "音频";
     const accept = image ? "image/png,image/jpeg,image/webp,image/gif" : "audio/*,.webm,.ogg,.m4a";
     const width = imageWidth(block.width);
-    const source = localMedia ? `data-note-attachment="${block.fileRel}"` : `src="${url}"`;
+    const source = localMedia ? `data-note-attachment="${block.fileRel}"` : `src="${esc(url)}"`;
     const preview = !url ? "" : image
       ? `<div class="ne-image-preview" style="--ne-image-width:${width}%">
         <img ${source} alt="${esc(block.x || "笔记图片")}" loading="lazy" decoding="async">

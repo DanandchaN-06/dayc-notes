@@ -5,7 +5,7 @@
   const tab = crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`;
 
   function journal(owner, channel) {
-    const namespace = window.NotesStorage ? "dayc" : "learn";
+    const namespace = window.LearnCore.noteDraftNamespace || "dayc";
     const prefix = `${namespace}.notes.draft.${encodeURIComponent(owner)}.`;
     const key = `${prefix}${tab}.${channel}`;
     let warned = false;
